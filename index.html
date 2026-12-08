@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Swachh - Waste Sorter</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1a1a1a;line-height:1.4}
+header{background:#2e7d32;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+button{background:#2e7d32;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.95rem}
+input{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:1rem;box-sizing:border-box}
+.result{font-size:1.05rem;padding:12px;border-radius:6px;background:#e8f5e9;margin-top:12px}
+.chips button{background:#e8f5e9;color:#2e7d32;margin:4px 4px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Waste Sorter</h1>
+<p>Project Swachh - type an item, see which bin it goes in</p>
+</header>
+<main>
+<div class="card note">This is a simple keyword guide, not an official list. Always follow the rules your local sanitation office gives.</div>
+
+<div class="card">
+<label for="item">What do you want to throw away?</label>
+<input id="item" placeholder="e.g. banana peel, plastic bottle, old battery" maxlength="80">
+<p><button id="check">Check bin</button></p>
+<div class="chips" id="chips"></div>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h3>Bin guide</h3>
+<ul>
+<li><strong>Wet (green bin):</strong> food scraps, vegetable peels, leftover food, garden leaves.</li>
+<li><strong>Dry recyclable (blue bin):</strong> paper, cardboard, plastic bottles, metal cans, clean glass.</li>
+<li><strong>E-waste (separate):</strong> old phones, chargers, batteries, cables. Give to a collection point.</li>
+<li><strong>Hazardous (separate):</strong> medicines, paint, cleaning chemicals, CFL bulbs. Never mix with other waste.</li>
+<li><strong>Sanitary (separate):</strong> diapers, sanitary pads. Wrap well before disposal.</li>
+</ul>
+</div>
+</main>
+<script>
+const rules = [
+  {cat:'Hazardous', bin:'Separate hazardous bin', words:['medicine','medicines','tablet','paint','battery','batteries','bulb','cfl','chemical','pesticide','acid']},
+  {cat:'E-waste', bin:'E-waste collection point', words:['phone','charger','cable','laptop','tv','remote','keyboard','mouse','circuit','adapter']},
+  {cat:'Sanitary', bin:'Separate sanitary bin (wrapped)', words:['diaper','diapers','pad','pads','sanitary','napkin']},
+  {cat:'Dry recyclable', bin:'Blue bin (dry)', words:['paper','cardboard','newspaper','bottle','plastic','can','tin','glass','box','carton','metal','foil']},
+  {cat:'Wet', bin:'Green bin (wet)', words:['peel','peels','food','leftover','vegetable','fruit','banana','leaves','leaf','rice','bread','tea','egg','shell','garden']}
+];
+
+const tips = {
+  'Wet': 'Drain liquids first. Compost at home if your area allows it.',
+  'Dry recyclable': 'Rinse containers and keep them dry. Flatten boxes.',
+  'E-waste': 'Do not put in any normal bin. Keep it until a collection point is open.',
+  'Hazardous': 'Keep sealed and away from children. Do not burn or pour down drains.',
+  'Sanitary': 'Wrap in paper or a bag before putting in its own bin.'
+};
+
+function classify(text){
+  const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  for (const r of rules){
+    if (r.words.some(w => words.includes(w))) return r;
+  }
+  return null;
+}
+
+function show(text){
+  const res = document.getElementById('result');
+  if (!text.trim()) { res.innerHTML = '<p>Type an item first.</p>'; return; }
+  const r = classify(text);
+  if (!r) {
+    res.innerHTML = `<div class="result">Not sure about "${escapeHtml(text)}". Ask your sanitation office, or keep it apart from wet waste until you know.</div>`;
+    return;
+  }
+  res.innerHTML = `<div class="result"><strong>${r.cat}</strong> - ${r.bin}.<br>${tips[r.cat]}</div>`;
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+document.getElementById('check').onclick = () => show(document.getElementById('item').value);
+document.getElementById('item').addEventListener('keydown', e => { if (e.key === 'Enter') show(e.target.value); });
+const examples = ['banana peel','plastic bottle','old phone charger','medicine strip','diaper','newspaper'];
+document.getElementById('chips').innerHTML = examples.map(x => `<button data-x="${x}">${x}</button>`).join('');
+document.getElementById('chips').addEventListener('click', e => {
+  if (!e.target.dataset.x) return;
+  document.getElementById('item').value = e.target.dataset.x; show(e.target.dataset.x);
+});
+</script>
+</body>
+</html>
